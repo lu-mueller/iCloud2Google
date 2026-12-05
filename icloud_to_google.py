@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import logging.handlers
 import os
 import smtplib
 import ssl
@@ -77,6 +78,23 @@ ICLOUD_SMTP_HOST = "smtp.mail.me.com"
 ICLOUD_SMTP_PORT = 587
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _configure_logging(log_file: Path) -> None:
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+    file_handler = logging.handlers.TimedRotatingFileHandler(
+        log_file,
+        when="midnight",
+        backupCount=6,
+        encoding="utf-8",
+    )
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+        handlers=[logging.StreamHandler(), file_handler],
+        force=True,
+    )
 
 
 def _xml(tag: str) -> str:
@@ -1378,10 +1396,8 @@ def sync(
 
 
 def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(message)s",
-        datefmt="%H:%M:%S",
+    _configure_logging(
+        Path(__file__).with_name("logs") / "icloud_to_google.log"
     )
     load_dotenv(Path(__file__).with_name(".env"), override=False)
     arguments = set(sys.argv[1:])

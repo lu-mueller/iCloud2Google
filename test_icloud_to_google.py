@@ -1,3 +1,4 @@
+import logging
 import os
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from googleapiclient.errors import HttpError
 from icloud_to_google import (
     MANAGED_FIELDS,
     _batch_create_google_contacts,
+    _configure_logging,
     _create_google_contact,
     _create_with_recovery,
     _delete_google_contacts,
@@ -62,6 +64,31 @@ X-IBAN:DE89370400440532013000
 X-CUSTOM:custom value
 END:VCARD
 """
+
+
+class LoggingTests(unittest.TestCase):
+    def test_logging_writes_to_file_and_rotates_daily(self) -> None:
+        original_handlers = logging.root.handlers[:]
+        with tempfile.TemporaryDirectory() as directory:
+            log_file = Path(directory) / "logs" / "sync.log"
+            try:
+                _configure_logging(log_file)
+                logging.getLogger("test_sync").info("log-retention-test")
+
+                self.assertIn("log-retention-test", log_file.read_text())
+                rotating_handler = next(
+                    handler
+                    for handler in logging.root.handlers
+                    if isinstance(handler, logging.handlers.TimedRotatingFileHandler)
+                )
+                self.assertEqual(rotating_handler.when, "MIDNIGHT")
+                self.assertEqual(rotating_handler.backupCount, 6)
+            finally:
+                for handler in logging.root.handlers:
+                    handler.close()
+                logging.root.handlers = original_handlers
+
+
 class ContactMappingTests(unittest.TestCase):
     def test_maps_common_vcard_fields(self) -> None:
         person = vcard_to_google_person(VCARD)

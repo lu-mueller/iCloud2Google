@@ -110,6 +110,19 @@ Kontakte in Batches zu höchstens 200 Einträgen an. Bei Fehlern beim
 Aktualisieren oder Entfernen eines Fotos wird der aktuelle Kontakt zuerst neu
 geladen; ein veralteter ETag wird so vor einem Wiederholungsversuch vermieden.
 
+Logs werden zusätzlich unter `logs/icloud_to_google.log` gespeichert und
+täglich rotiert. Es bleiben höchstens sieben Tagesdateien erhalten (die
+aktuelle Datei und sechs ältere). Für Cron darf die Ausgabe nicht zusätzlich
+in eine dauerhaft angehängte `sync.log` umgeleitet werden. Beispiel für einen
+täglichen Lauf um 02:00 Uhr:
+
+```cron
+0 2 * * * cd /opt/iCloud2Google && /usr/bin/flock -n /opt/iCloud2Google/.sync.lock /opt/iCloud2Google/.venv/bin/python /opt/iCloud2Google/icloud_to_google.py >/dev/null 2>&1
+```
+
+Ersetze einen vorhandenen Cron-Eintrag mit `>> .../sync.log 2>&1` durch diesen
+Eintrag, damit keine unrotierte Logdatei weiter anwächst.
+
 Das Skript überträgt unter anderem Namen, Spitznamen, E-Mail-Adressen,
 Telefonnummern, Organisationen, Titel/Rollen, Adressen einschließlich
 Postfach, Zusatz, Straße, Ort, Region, Postleitzahl und Land, Geburtstage,
