@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 import requests
 import vobject
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -1462,6 +1463,7 @@ def main() -> int:
         requests.RequestException,
         ET.ParseError,
         OSError,
+        RefreshError,
         RuntimeError,
         ValueError,
         smtplib.SMTPException,

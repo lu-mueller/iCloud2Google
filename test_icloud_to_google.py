@@ -6,6 +6,7 @@ import webbrowser
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 
 from icloud_to_google import (
@@ -518,6 +519,21 @@ class ContactMappingTests(unittest.TestCase):
             replace_all=False,
             manual_oauth=False,
         )
+
+    def test_oauth_refresh_error_sends_failure_email(self) -> None:
+        refresh_error = RefreshError(
+            "invalid_grant: Token has been expired or revoked."
+        )
+        with (
+            patch("icloud_to_google.sys.argv", ["icloud_to_google.py"]),
+            patch("icloud_to_google.load_dotenv"),
+            patch("icloud_to_google.sync", side_effect=refresh_error),
+            patch("icloud_to_google._notify_failure") as notify_failure,
+        ):
+            result = main()
+
+        self.assertEqual(result, 1)
+        notify_failure.assert_called_once_with(str(refresh_error))
 
     def test_create_does_not_blindly_retry_after_gateway_error(self) -> None:
         response = Mock(status=502)
