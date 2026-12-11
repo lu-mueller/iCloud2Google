@@ -89,9 +89,11 @@ Fehler werden über `smtp.mail.me.com` mit dem iCloud-Konto und
 App-spezifischen Passwort aus `.env` an `FAILURE_EMAIL_TO` gesendet. Die
 Nachricht enthält Kontonamen und Fehlermeldung, aber keine Passwörter oder
 Kontaktdaten. Auch abgelaufene oder widerrufene Google-OAuth-Tokens
-(`invalid_grant`) lösen eine Fehler-Mail aus. Zur erneuten Anmeldung kannst du
-`python icloud_to_google.py --oauth-manual --dry-run` ausführen; danach kann
-der nächste geplante Lauf das gespeicherte Token wiederverwenden.
+(`invalid_grant`) lösen eine Fehler-Mail aus. Entferne zur erneuten Anmeldung
+zuerst das gespeicherte Token (`token.json`, oder den Pfad aus
+`GOOGLE_TOKEN_FILE`) und führe danach
+`python icloud_to_google.py --oauth-manual --dry-run` aus. Der nächste geplante
+Lauf kann dann das erneuerte Token wiederverwenden.
 
 Beim ersten Start öffnet sich die Google-Anmeldung im Browser. Das Skript
 speichert das OAuth-Token lokal in `token.json`; diese Datei und
